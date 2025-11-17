@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard - Home Appliances & Electronics</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- Sign out at the top -->
+  <header>
+    <h1>Nasikao tech world</h1>
+    <nav>
+      <button onclick="signOut()">Sign Out</button>
+    </nav>
+  </header>
+
+<!-- --- Main Site --- -->
+<div id="mainPage">
+<header>  
+  <h1>Home Appliances & Electronics</h1>  
+
+  <div class="search-bar">  
+    <input id="searchInput" placeholder="Search products (e.g. 'iPhone', 'Laptop', 'Fridge')" />  
+  </div>  
+
+  <nav>
+    <a id="cartBtn">Cart 🛒</a>
+    <a href="#" id="checkoutBtn">Checkout 💳</a>
+  </nav>  
+</header>
+
+<div class="banner">Best Appliances & Electronics</div>
+
+<div class="controls">
+  <button onclick="filterCategory('All')">All</button>
+  <button onclick="filterCategory('Phones')">Phones</button>
+  <button onclick="filterCategory('Laptops')">Laptops</button>
+  <button onclick="filterCategory('Appliances')">Appliances</button>
+  <button onclick="filterCategory('Audio')">Audio</button>
+  <button class="ghost" onclick="refreshImages()">Refresh Images</button>
+</div>
+
+<div class="progress" id="progress">Preparing images... (cached results = localStorage)</div>
+
+<div id="productGrid" class="products"></div>
+
+<div class="cart" id="cart"><h3>Your Cart</h3><div id="cartItems"></div></div>
+
+<div class="footer-note">©1984-2025</div>
+
+<!-- Discount popup -->
+<div class="overlay" id="discountOverlay">
+  <div class="box-container">
+    <div class="mystery-box" onclick="pickDiscount(this)">🎁</div>
+    <div class="mystery-box" onclick="pickDiscount(this)">🎁</div>
+    <div class="mystery-box" onclick="pickDiscount(this)">🎁</div>
+  </div>
+</div>
+</div>
+
+<!-- --- Checkout Page --- -->
+<div id="checkoutPage">
+  <div class="checkout-container">
+    <!-- Checkout Header -->
+    <header class="checkout-header">
+      <div class="logo">
+        <i class="fas fa-laptop"></i>
+        <span>Nasikao Tech World</span>
+      </div>
+      <div class="checkout-steps">
+        <div class="step active" id="step1">
+          <div class="step-number">1</div>
+          <div class="step-label">Information</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-number">2</div>
+          <div class="step-label">Payment</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-number">3</div>
+          <div class="step-label">Confirmation</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="checkout-layout">
+      <!-- Left Column - Forms -->
+      <div class="checkout-left">
+        <!-- Customer Information -->
+        <div id="customerInfoSection" class="checkout-card">
+          <div class="card-header">
+            <i class="fas fa-user"></i>
+            <h2>Customer Information</h2>
+          </div>
+          <form id="addressForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input id="firstName" required type="text" placeholder="Enter your first name" />
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input id="lastName" required type="text" placeholder="Enter your last name" />
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input id="phone" required type="text" placeholder="e.g. +233 123 456 789" />
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input id="email" type="email" placeholder="your.email@example.com" />
+            </div>
+            
+            <div class="form-group">
+              <label for="address">Delivery Address</label>
+              <textarea id="address" rows="3" placeholder="Enter your complete delivery address"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="city">City</label>
+              <input id="city" type="text" placeholder="Enter your city" />
+            </div>
+            
+            <div class="form-group">
+              <label for="info">Additional Information (Optional)</label>
+              <textarea id="info" rows="2" placeholder="Any special delivery instructions or notes"></textarea>
+            </div>
+            
+            <div class="form-actions">
+              <button id="saveAddress" class="btn btn-primary" type="button">
+                <i class="fas fa-save"></i>
+                Save & Continue
+              </button>
+              <button id="cancel" class="btn btn-ghost" type="reset">
+                <i class="fas fa-times"></i>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Payment Selection - Shows after customer info is filled -->
+        <div id="paymentSelection" class="checkout-card hidden">
+          <div class="card-header">
+            <i class="fas fa-credit-card"></i>
+            <h2>Select Payment Method</h2>
+          </div>
+          <div class="payment-options">
+            <div class="payment-option" onclick="selectPaymentMethod('whatsapp')">
+              <div class="payment-icon">
+                <i class="fab fa-whatsapp"></i>
+              </div>
+              <div class="payment-details">
+                <div class="payment-title">WhatsApp Order</div>
+                <div class="payment-description">Send your order via WhatsApp message for confirmation</div>
+                <div class="payment-amount">Total: <strong id="whatsappTotal">$0.00</strong></div>
+              </div>
+              <div class="payment-arrow">
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+          </div>
+          
+          <div class="back-to-info">
+            <button onclick="goBackToCustomerInfo()" class="btn btn-ghost">
+              <i class="fas fa-arrow-left"></i>
+              Back to Customer Information
+            </button>
+          </div>
+        </div>
+
+        <!-- WhatsApp Payment Section -->
+        <div id="whatsappSection" class="checkout-card hidden">
+          <div class="card-header">
+            <i class="fab fa-whatsapp"></i>
+            <h2>WhatsApp Order</h2>
+          </div>
+          <div class="payment-content">
+            <div class="payment-info">
+              <p>Complete your order by sending the details via WhatsApp. Our team will contact you shortly to confirm your order and arrange delivery.</p>
+              
+              <div class="order-summary-box">
+                <h3>Order Summary</h3>
+                <div id="orderSummary"></div>
+                <div class="summary-total">
+                  Total Amount: <strong id="payAmount">$0.00</strong>
+                </div>
+              </div>
+            </div>
+            
+            <div class="payment-actions">
+              <button id="sendWhatsApp" class="btn btn-primary btn-large">
+                <i class="fab fa-whatsapp"></i>
+                Send Order via WhatsApp
+              </button>
+              <button onclick="goBackToPaymentSelection()" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i>
+                Back to Payment Options
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-card">
+          <div class="card-header">
+            <i class="fas fa-shopping-bag"></i>
+            <h2>Order Summary</h2>
+          </div>
+          <div id="checkoutCart" class="cart-items"></div>
+        </div>
+      </div>
+
+      <!-- Right Column - Order Total -->
+      <div class="checkout-right">
+        <!-- Order Total -->
+        <div class="checkout-card">
+          <div class="card-header">
+            <i class="fas fa-receipt"></i>
+            <h2>Order Total</h2>
+          </div>
+          <div class="order-summary">
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span id="subtotalAmount">$0.00</span>
+            </div>
+            <div class="summary-line">
+              <span>Shipping</span>
+              <span>Calculated at next step</span>
+            </div>
+            <div class="summary-line">
+              <span>Tax</span>
+              <span>To be calculated</span>
+            </div>
+            <div class="summary-line total">
+              <span>Total</span>
+              <span id="totalAmount">$0.00</span>
+            </div>
+          </div>
+          
+          <div class="checkout-actions">
+            <button id="goBack" class="btn btn-ghost">
+              <i class="fas fa-arrow-left"></i>
+              Continue Shopping
+            </button>
+          </div>
+        </div>
+
+        <!-- Security & Trust Badges -->
+        <div class="trust-badges">
+          <div class="trust-item">
+            <i class="fas fa-shield-alt"></i>
+            <span>Secure Payment</span>
+          </div>
+          <div class="trust-item">
+            <i class="fas fa-truck"></i>
+            <span>Fast Delivery</span>
+          </div>
+          <div class="trust-item">
+            <i class="fas fa-headset"></i>
+            <span>24/7 Support</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- Global styles --- */
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif}
+  body{background:#f8f9fa;color:#333;min-height:100vh;line-height:1.6}
+  a{text-decoration:none}
+  button{cursor:pointer}
+
+  /* --- Header --- */
+  header{background:#1e90ff;color:#fff;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
+  header h1{flex:1 100%;text-align:center;font-size:20px;margin-bottom:8px}
+  .search-bar{flex:1 100%;text-align:center;margin-bottom:8px}
+  .search-bar input{width:92%;max-width:720px;padding:10px 12px;border-radius:6px;border:none;font-size:16px}
+  nav{flex:1 100%;text-align:center}
+  #cartBtn,#checkoutBtn{display:inline-block;background:#fff;color:#1e90ff;padding:8px 12px;border-radius:6px;font-weight:700;margin-left:10px}
+  @media(min-width:700px){
+    header{flex-wrap:nowrap;justify-content:space-between}
+    header h1{flex:unset;text-align:left;margin:0;font-size:24px}
+    .search-bar{flex:1;margin:0 106px;text-align:center}
+    nav{text-align:right}
+    #cartBtn,#checkoutBtn{background:transparent;color:#fff;padding:0}
+  }
+
+  /* --- Banner --- */
+  .banner{height:220px;background-image:url('https://images.unsplash.com/photo-1581092795363-c64c94dcf3f1?auto=format&fit=crop&w=1400&q=80');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:700;text-shadow:2px 2px 6px rgba(0,0,0,0.6);margin-bottom:14px}
+
+  /* --- Product Controls --- */
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px}
+  .controls button{background:#1e90ff;color:#fff;border:none;padding:10px 14px;border-radius:6px;cursor:pointer;font-weight:600}
+  .controls button.ghost{background:#fff;color:#1e90ff;border:1px solid #1e90ff}
+
+  .progress{max-width:980px;margin:8px auto 12px auto;text-align:center;font-size:14px;color:#333}
+
+  /* --- Product Grid --- */
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:0 16px 60px 16px;max-width:1200px;margin:0 auto}
+  .product{background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.07);transition:transform .14s}
+  .product:hover{transform:translateY(-6px)}
+  .product img{width:100%;height:150px;object-fit:cover;border-radius:8px}
+  .product h3{font-size:16px;margin:10px 0;color:#111}
+  .product p{color:#1e90ff;font-weight:700;margin-bottom:8px}
+  .product .old-price{text-decoration:line-through;color:#777;font-size:13px;margin-right:6px}
+  .product button{background:#1e90ff;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+
+  /* --- Cart --- */
+  .cart{position:fixed;top:80px;right:18px;width:300px;background:#fff;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,0.12);display:none;z-index:1200}
+  .cart h3{margin-bottom:8px}
+  .cart-item{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+  .cart-item button{background:#e84141;color:#fff;border:none;padding:2px 6px;border-radius:6px;cursor:pointer}
+
+  /* --- Footer --- */
+  .footer-note{max-width:980px;margin:20px auto;text-align:center;font-size:13px;color:#555;padding:8px}
+
+  /* --- Discount overlay --- */
+  .overlay{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,0.7);display:flex;
+    align-items:center;justify-content:center;z-index:2000;
+  }
+  .box-container{display:flex;gap:20px}
+  .mystery-box{
+    width:120px;height:120px;background:#1e90ff;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:10px;cursor:pointer;font-weight:700;font-size:18px;
+    transition:transform .2s;
+  }
+  .mystery-box:hover{transform:scale(1.1)}
+
+  /* --- Checkout Section --- */
+  #checkoutPage{display:none;background:#f8f9fa;min-height:100vh;}
+  .checkout-container{max-width:1200px;margin:0 auto;padding:20px;}
+  
+  /* Checkout Header */
+  .checkout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eaeaea;
+  }
+  
+  .checkout-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #1e90ff;
+  }
+  
+  .checkout-header .logo i {
+    font-size: 28px;
+  }
+  
+  .checkout-steps {
+    display: flex;
+    gap: 40px;
+  }
+  
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .step-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #eaeaea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #777;
+  }
+  
+  .step.active .step-number {
+    background: #1e90ff;
+    color: white;
+  }
+  
+  .step-label {
+    font-size: 14px;
+    color: #777;
+  }
+  
+  .step.active .step-label {
+    color: #1e90ff;
+    font-weight: 600;
+  }
+  
+  /* Checkout Layout */
+  .checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 30px;
+  }
+  
+  @media (max-width: 968px) {
+    .checkout-layout {
+      grid-template-columns: 1fr;
+    }
+    
+    .checkout-header {
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .checkout-steps {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+  
+  /* Checkout Cards */
+  .checkout-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-bottom: 24px;
+    border: 1px solid #f0f0f0;
+  }
+  
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  
+  .card-header i {
+    font-size: 20px;
+    color: #1e90ff;
+  }
+  
+  .card-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  /* Form Styles */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .form-group {
+    margin-bottom: 18px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #555;
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.2s;
+  }
+  
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #1e90ff;
+    box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.2s;
+  }
+  
+  .btn-primary {
+    background: #1e90ff;
+    color: white;
+  }
+  
+  .btn-primary:hover {
+    background: #0d7ae6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(30, 144, 255, 0.3);
+  }
+  
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid #ddd;
+    color: #666;
+  }
+  
+  .btn-ghost:hover {
+    background: #f5f5f5;
+  }
+  
+  .btn-large {
+    padding: 14px 24px;
+    font-size: 16px;
+  }
+  
+  /* Cart Items in Checkout */
+  .cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  
+  .cart-item:last-child {
+    border-bottom: none;
+  }
+  
+  .cart-item-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .cart-item-name {
+    font-weight: 500;
+  }
+  
+  .cart-item-price {
+    color: #1e90ff;
+    font-weight: 600;
+  }
+  
+  .cart-item-remove {
+    background: #ff4757;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  
+  /* Order Summary */
+  .order-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  
+  .summary-line.total {
+    border-top: 1px solid #eaeaea;
+    margin-top: 8px;
+    padding-top: 16px;
+    font-weight: 700;
+    font-size: 18px;
+    color: #333;
+  }
+  
+  /* Checkout Actions */
+  .checkout-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  
+  /* Payment Options */
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .payment-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #eaeaea;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .payment-option:hover {
+    border-color: #1e90ff;
+    background: #f8fbff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  }
+  
+  .payment-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #f0f7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #1e90ff;
+  }
+  
+  .payment-details {
+    flex: 1;
+  }
+  
+  .payment-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .payment-description {
+    font-size: 13px;
+    color: #666;
+  }
+  
+  .payment-amount {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #1e90ff;
+    font-weight: 600;
+  }
+  
+  .payment-arrow {
+    color: #ccc;
+  }
+  
+  .back-to-info {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+  }
+  
+  /* Payment Content */
+  .payment-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .payment-info p {
+    color: #666;
+    margin-bottom: 20px;
+  }
+  
+  .order-summary-box, .bank-details-box {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  
+  .order-summary-box h3, .bank-details-box h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  .bank-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .bank-detail-row {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .bank-label {
+    font-weight: 500;
+  }
+  
+  .bank-value {
+    font-weight: 600;
+    color: #1e90ff;
+  }
+  
+  .amount-box {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .amount-label {
+    font-weight: 500;
+  }
+  
+  .amount-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e90ff;
+  }
+  
+  .summary-total {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #ddd;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  
+  /* Countdown Timer */
+  .countdown-timer {
+    text-align: center;
+    padding: 20px;
+    background: #fff8e1;
+    border-radius: 8px;
+    border: 1px solid #ffd54f;
+  }
+  
+  .countdown-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #e65100;
+  }
+  
+  .countdown {
+    font-weight: 800;
+    font-size: 28px;
+    color: #e74c3c;
+    margin-bottom: 8px;
+  }
+  
+  .countdown-note {
+    font-size: 12px;
+    color: #e65100;
+  }
+  
+  /* Payment Actions */
+  .payment-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  /* Trust Badges */
+  .trust-badges {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding: 16px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  
+  .trust-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #666;
+  }
+  
+  .trust-item i {
+    font-size: 20px;
+    color: #1e90ff;
+  }
+  
+  @media (max-width: 768px) {
+    .trust-badges {
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+  
+  /* Utility Classes */
+  .hidden {
+    display: none !important;
+  }
+</style>
+
+<script>
+// --- Unsplash products setup ---
+const UNSPLASH_KEY = "83Q9hUBJ7O6aqUfWEnRR13pJ9H2fsHvLBaDLME4C88M"; 
+const TARGET_PER_CATEGORY = 40; 
+const MAX_PER_PAGE = 30;        
+const CATEGORIES = {Phones:"smartphone,phone,mobile",Laptops:"laptop,notebook,macbook",Appliances:"appliance,home appliance,kitchen",Audio:"headphones,speaker,audio"};
+const WHATSAPP_NUMBER = "+2349157382099"; // Your WhatsApp number
+
+let productData = [], cart = [], chosenDiscount=0;
+
+// Utility functions
+function setProgress(text){ document.getElementById("progress").innerText = text; }
+async function fetchWithTimeout(url, opts = {}, timeout = 15000){
+  const controller=new AbortController();
+  const id=setTimeout(()=>controller.abort(),timeout);
+  try{ const res=await fetch(url,{...opts,signal:controller.signal}); clearTimeout(id); return res; }
+  catch(e){ clearTimeout(id); throw e; }
+}
+async function fetchImagesForQuery(query,targetCount){
+  let collected=[],page=1;
+  while(collected.length<targetCount){
+    const per_page=Math.min(MAX_PER_PAGE,targetCount-collected.length);
+    const url=`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&page=${page}&per_page=${per_page}&client_id=${UNSPLASH_KEY}`;
+    try{
+      const res=await fetchWithTimeout(url); if(!res.ok) break;
+      const data=await res.json(); if(!data.results || data.results.length===0) break;
+      for(const img of data.results) if(img && img.urls && (img.urls.small||img.urls.regular)) collected.push(img.urls.small||img.urls.regular);
+      if(data.total_pages && page>=data.total_pages) break; page++;
+    }catch(err){break;}
+  }
+  return collected;
+}
+
+async function prepareImagePools(forceRefresh=false){
+  setProgress("Loading products...");
+  const pools={};
+  for(const [category, keywords] of Object.entries(CATEGORIES)){
+    const keys=keywords.split(",").map(k=>k.trim()); let collected=[];
+    for(let k of keys){ if(collected.length>=TARGET_PER_CATEGORY) break;
+      const remaining=TARGET_PER_CATEGORY-collected.length;
+      const got=await fetchImagesForQuery(k,remaining);
+      for(const u of got) if(!collected.includes(u)) collected.push(u);
+    }
+    pools[category]=collected;
+  }
+  return pools;
+}
+
+function randomPrice(min=20,max=149){return Math.floor(Math.random()*(max-min+1))+min;}
+function buildProductsFromPools(pools){
+  productData=[];
+  const phoneModels=["iPhone 14","Samsung Galaxy S23","Pixel 7","OnePlus 11","Huawei P50","Xiaomi Redmi Note","Oppo Find X5"];
+  const laptopModels=["MacBook Pro","Dell XPS","HP Spectre","ThinkPad X1","Asus ZenBook","Acer Aspire","Surface Laptop"];
+  const applianceModels=["Samsung Refrigerator","LG Washing Machine","Panasonic Microwave","Philips Blender","Haier AC","Bosch Dishwasher"];
+  const audioModels=["AirPods Pro","Sony WH-1000XM4","Bose SoundLink","JBL Flip","Beats Studio","Marshall Emberton"];
+
+  (pools.Phones||[]).forEach((img,i)=>productData.push({name:phoneModels[i%phoneModels.length],category:"Phones",price:randomPrice(),img}));
+  (pools.Laptops||[]).forEach((img,i)=>productData.push({name:laptopModels[i%laptopModels.length],category:"Laptops",price:randomPrice(),img}));
+  (pools.Appliances||[]).forEach((img,i)=>productData.push({name:applianceModels[i%applianceModels.length],category:"Appliances",price:randomPrice(),img}));
+  (pools.Audio||[]).forEach((img,i)=>productData.push({name:audioModels[i%audioModels.length],category:"Audio",price:randomPrice(),img}));
+  productData.sort(()=>Math.random()-0.5);
+}
+
+function renderProducts(list){
+  const grid=document.getElementById("productGrid");
+  grid.innerHTML="";
+  if(!list || list.length===0){grid.innerHTML="<div style='padding:20px;text-align:center;color:#777'>No products</div>";return;}
+  list.forEach((p,idx)=>{
+    let discounted=p.price, oldPrice="";
+    if(chosenDiscount){discounted=p.price*(1-chosenDiscount / 100); oldPrice=p.price; discounted=Math.round(discounted); }
+    grid.innerHTML+=`
+      <div class="product">
+        <img src="${p.img}" />
+        <h3>${p.name}</h3>
+        <p>${oldPrice?`<span class="old-price">$${oldPrice}</span>`:""} $${discounted}</p>
+        <button onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+      </div>`;
+  });
+}
+
+// Category filter
+function filterCategory(cat){
+  if(cat==="All"){ renderProducts(productData); return; }
+  renderProducts(productData.filter(p=>p.category===cat));
+}
+
+// Cart functions
+function addToCart(product){ 
+  cart.push(product); 
+  renderCart(); 
+}
+
+function removeFromCart(index){ 
+  cart.splice(index,1); 
+  renderCart(); 
+}
+
+function renderCart(){
+  const el=document.getElementById("cartItems");
+  const checkoutCart = document.getElementById("checkoutCart");
+  let total=0;
+  
+  // Update main cart
+  el.innerHTML="";
+  cart.forEach((p,i)=>{
+    total+=p.price;
+    const item=`<div class="cart-item">${p.name} - $${p.price} <button onclick="removeFromCart(${i})">X</button></div>`;
+    el.innerHTML+=item;
+  });
+  
+  // Update checkout cart
+  checkoutCart.innerHTML="";
+  cart.forEach((p,i)=>{
+    const item = `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${p.name}</div>
+          <div class="cart-item-price">$${p.price}</div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${i})">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    `;
+    checkoutCart.innerHTML += item;
+  });
+  
+  // Update totals
+  document.getElementById("totalAmount").innerText="$"+total.toFixed(2);
+  document.getElementById("subtotalAmount").innerText="$"+total.toFixed(2);
+  document.getElementById("whatsappTotal").innerText="$"+total.toFixed(2);
+  document.getElementById("payAmount").innerText="$"+total.toFixed(2);
+  
+  // Update order summary for WhatsApp
+  let orderSummary = "";
+  cart.forEach(p => {
+    orderSummary += `${p.name} - $${p.price}<br>`;
+  });
+  document.getElementById("orderSummary").innerHTML = orderSummary;
+}
+
+// Checkout navigation
+document.getElementById("checkoutBtn").addEventListener("click",(e)=>{
+  e.preventDefault();
+  document.getElementById("mainPage").style.display="none";
+  document.getElementById("checkoutPage").style.display="block";
+});
+
+document.getElementById("goBack").addEventListener("click",()=>{
+  document.getElementById("checkoutPage").style.display="none";
+  document.getElementById("mainPage").style.display="block";
+});
+
+// Discount logic
+function pickDiscount(el){
+  chosenDiscount = Math.floor(Math.random()*30)+10; // 10%-40%
+  document.getElementById("discountOverlay").style.display="none";
+  alert(`You got ${chosenDiscount}% off on all products!`);
+  renderProducts(productData);
+}
+
+// Save customer information and show payment options
+document.getElementById("saveAddress").addEventListener("click",()=>{
+  // Validate required fields
+  const firstName = document.getElementById("firstName").value;
+  const lastName = document.getElementById("lastName").value;
+  const phone = document.getElementById("phone").value;
+  const address = document.getElementById("address").value;
+  
+  if (!firstName || !lastName || !phone || !address) {
+    alert("Please fill in all required fields: First Name, Last Name, Phone Number, and Delivery Address.");
+    return;
+  }
+  
+  if (cart.length === 0) {
+    alert("Your cart is empty. Please add items before proceeding to payment.");
+    return;
+  }
+  
+  // Hide customer info, show payment options
+  document.getElementById("customerInfoSection").classList.add("hidden");
+  document.getElementById("paymentSelection").classList.remove("hidden");
+  
+  // Update checkout steps
+  document.getElementById("step1").classList.remove("active");
+  document.getElementById("step2").classList.add("active");
+});
+
+// Go back to customer information
+function goBackToCustomerInfo() {
+  document.getElementById("paymentSelection").classList.add("hidden");
+  document.getElementById("customerInfoSection").classList.remove("hidden");
+  
+  // Update checkout steps
+  document.getElementById("step2").classList.remove("active");
+  document.getElementById("step1").classList.add("active");
+}
+
+// Payment method selection
+function selectPaymentMethod(method) {
+  document.getElementById("paymentSelection").classList.add("hidden");
+  
+  if (method === 'whatsapp') {
+    document.getElementById("whatsappSection").classList.remove("hidden");
+  }
+}
+
+// Go back to payment selection
+function goBackToPaymentSelection() {
+  document.getElementById("whatsappSection").classList.add("hidden");
+  document.getElementById("paymentSelection").classList.remove("hidden");
+}
+
+// WhatsApp integration
+document.getElementById("sendWhatsApp").addEventListener("click",()=>{
+  if (cart.length === 0) {
+    alert("Your cart is empty. Please add items before sending your order.");
+    return;
+  }
+  
+  // Get customer information
+  const firstName = document.getElementById("firstName").value;
+  const lastName = document.getElementById("lastName").value;
+  const phone = document.getElementById("phone").value;
+  const address = document.getElementById("address").value;
+  
+  // Build order message
+  let orderMessage = "Hello, I would like to order from Nasikao tech world\n\n";
+  orderMessage += "Customer Information:\n";
+  orderMessage += `Name: ${firstName} ${lastName}\n`;
+  orderMessage += `Phone: ${phone}\n`;
+  orderMessage += `Address: ${address}\n\n`;
+  orderMessage += "Order Details:\n";
+  
+  let total = 0;
+  cart.forEach(p => {
+    orderMessage += `- ${p.name}: $${p.price}\n`;
+    total += p.price;
+  });
+  
+  orderMessage += `\nTotal: $${total.toFixed(2)}`;
+  orderMessage += `\n\nPlease confirm my order and let me know when to expect delivery.`;
+  
+  // Encode the message for URL
+  const encodedMessage = encodeURIComponent(orderMessage);
+  
+  // Create WhatsApp URL
+  const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, '')}?text=${encodedMessage}`;
+  
+  // Open WhatsApp in a new tab
+  window.open(whatsappURL, '_blank');
+  
+  // Clear cart and redirect
+  cart = [];
+  renderCart();
+  alert("Your order has been sent via WhatsApp! You will be redirected to the main page.");
+  document.getElementById("checkoutPage").style.display="none";
+  document.getElementById("mainPage").style.display="block";
+});
+
+// Initialize products
+(async function(){
+  try{
+    const pools = await prepareImagePools();
+    buildProductsFromPools(pools);
+    renderProducts(productData);
+    setProgress("All products loaded");
+  }catch(e){
+    console.error(e);
+    setProgress("Failed to load products, using fallback data");
+    // Fallback dummy products
+    productData=[
+      {name:"iPhone 14",category:"Phones",price:120,img:"https://images.unsplash.com/photo-1603898037225-87f7cb1cb1f0?auto=format&fit=crop&w=400&q=80"},
+      {name:"MacBook Pro",category:"Laptops",price:145,img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80"},
+      {name:"Samsung Fridge",category:"Appliances",price:130,img:"https://images.unsplash.com/photo-1585238342022-1a64bfa38d9f?auto=format&fit=crop&w=400&q=80"},
+      {name:"Sony Headphones",category:"Audio",price:80,img:"https://images.unsplash.com/photo-1518444025470-94d87750b9b3?auto=format&fit=crop&w=400&q=80"}
+    ];
+    renderProducts(productData);
+  }
+})();
+</script>
+  
+</body>
+</html>
